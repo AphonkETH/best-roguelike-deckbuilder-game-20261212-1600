@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SALT &amp; CINDER — The Drowned Clock | Ash-Detonation Roguelike Deckbuilder</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#07090f;color:#f3e9d2;font-family:Georgia,'Times New Roman',serif}
+button{font-family:inherit;cursor:pointer}#app{position:fixed;inset:0;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}#ui{position:absolute;inset:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:linear-gradient(180deg,rgba(5,8,14,.92),rgba(5,8,14,.5) 85%,transparent);z-index:5;flex-wrap:wrap}
+.logo{font-size:20px;letter-spacing:3px;color:#ffd98a;text-shadow:0 2px 10px #000}.logo b{color:#ff8a4c}
+.pill{background:rgba(10,16,26,.87);border:1px solid #8a6a35;border-radius:20px;padding:3px 12px;font-size:14px;white-space:nowrap}
+.hpbar{width:130px;height:12px;background:#2a0f12;border:1px solid #a33;border-radius:6px;overflow:hidden;display:inline-block;vertical-align:middle}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#c62f3b,#ff7a5c)}
+.relics{display:flex;gap:5px;margin-left:auto}
+.relic{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9b0,#b07f2e 60%,#5c3d12);border:2px solid #ffd98a;display:flex;align-items:center;justify-content:center;font-size:17px;color:#2a1a05;box-shadow:0 2px 8px #000a}
+.btn{background:linear-gradient(180deg,#7a4a1e,#4c2c10);color:#ffe9b0;border:2px solid #c9973f;border-radius:10px;padding:9px 22px;font-size:16px;letter-spacing:1px;box-shadow:0 4px 14px #000c}
+.btn:hover{filter:brightness(1.25)}.btn:disabled{opacity:.45;cursor:default}.btn.big{font-size:21px;padding:13px 38px}.btn.ghost{background:rgba(10,16,26,.82)}
+.screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:10px;overflow:auto;z-index:2}
+h1.title{font-size:62px;margin:0;letter-spacing:6px;color:#ffe9b0;text-shadow:0 0 34px #ff7a2c88,0 4px 0 #000;text-align:center}
+h1.title b{color:#ff8a4c}.subtitle{font-size:18.5px;color:#bfe3e0;letter-spacing:2px;text-align:center;text-shadow:0 2px 6px #000}
+.panel{background:linear-gradient(180deg,rgba(16,22,36,.95),rgba(8,12,20,.97));border:2px solid #8a6a35;border-radius:16px;padding:20px 26px;box-shadow:0 14px 44px #000d;max-width:1080px}
+.heroes{display:flex;gap:18px}.hero{width:278px;text-align:center;padding:15px;border-radius:14px;background:linear-gradient(180deg,#1b2740,#0c1220);border:2px solid #54678c;cursor:pointer;transition:.15s}
+.hero:hover{transform:translateY(-5px);border-color:#ffd98a;box-shadow:0 14px 34px #000}
+.hero canvas{width:148px;height:148px}.hero h3{margin:6px 0 2px;color:#ffd98a;font-size:21px}.hero p{font-size:13.5px;color:#cdbf9f;line-height:1.45;margin:5px 0}
+#arena{flex:1;position:relative;z-index:2;min-height:0}
+.fighter{position:absolute;text-align:center;transition:transform .15s}
+.fighter canvas{filter:drop-shadow(0 16px 14px rgba(0,0,0,.75))}
+.fighter .nm{font-size:16px;color:#ffe9b0;text-shadow:0 2px 5px #000;letter-spacing:1px}
+.fighter .hpwrap{width:152px;margin:3px auto 0}.fighter .hpbar{width:100%;height:15px}
+.hptext{font-size:12.5px;color:#fff;text-shadow:0 1px 3px #000;margin-top:-14px;position:relative}
+.intent{display:inline-block;background:rgba(8,10,16,.9);border:1.5px solid #e0563c;border-radius:16px;padding:2px 11px;font-size:14.5px;color:#ffb59d;margin-bottom:2px}
+.intent.def{border-color:#5c8ad6;color:#bcd6ff}.intent.buf{border-color:#c9a13f;color:#ffe9b0}.intent.deb{border-color:#9b59c9;color:#e3c2ff}
+.statuses{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:3px;min-height:22px}
+.st{font-size:12px;background:rgba(8,12,20,.92);border:1px solid #778;border-radius:9px;padding:1px 7px}
+.targetable{cursor:pointer}.targetable:hover canvas{filter:drop-shadow(0 0 18px #ffcf5c)}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}.shaking{animation:shake .3s}
+@keyframes lunge{0%{transform:translateX(0)}40%{transform:translateX(48px)}100%{transform:translateX(0)}}.lunging{animation:lunge .38s}
+@keyframes flashred{0%{filter:brightness(2.4) sepia(1) hue-rotate(-40deg)}100%{}}.flash{animation:flashred .35s}
+.dmgnum{position:absolute;font-size:30px;font-weight:bold;color:#ffd23c;text-shadow:0 2px 0 #7a1c00,0 0 14px #ff7a2c;pointer-events:none;animation:rise 1s forwards;z-index:30}
+.dmgnum.heal{color:#7dff8a}.dmgnum.block{color:#9fd0ff}.dmgnum.poison{color:#b6ff5c}
+@keyframes rise{to{transform:translateY(-74px);opacity:0}}
+#handbar{position:relative;z-index:4;display:flex;align-items:flex-end;gap:10px;padding:0 14px 10px;background:linear-gradient(0deg,rgba(4,6,10,.95),transparent)}
+#hand{flex:1;display:flex;justify-content:center;align-items:flex-end;min-height:198px}
+.card{width:148px;height:206px;border-radius:13px;padding:8px 9px;margin:0 -7px;position:relative;cursor:pointer;transition:.16s;flex:none;background:linear-gradient(165deg,#fdf3d8,#e8d3a3 55%,#cbb27c);color:#2c1e0c;border:3px solid #6b4d1f;box-shadow:0 10px 24px #000c}
+.card:hover{transform:translateY(-30px) scale(1.07);z-index:9}.card.sel{transform:translateY(-38px) scale(1.09);outline:3px solid #ffd23c;z-index:10}
+.card.unplayable{filter:grayscale(.75) brightness(.72)}
+.card .cost{position:absolute;top:-11px;left:-11px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfe9ff,#2e7fc9 60%,#144a7d);color:#fff;font-size:21px;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2.5px solid #dff3ff;box-shadow:0 3px 9px #000}
+.card .cname{font-size:13.8px;font-weight:bold;text-align:center;line-height:1.15;min-height:34px;padding:0 13px}
+.card .cart{height:72px;border-radius:8px;margin:3px 0;display:flex;align-items:center;justify-content:center;font-size:43px;color:#fff;text-shadow:0 3px 8px #000;border:2px solid #00000055}
+.card .ctype{text-align:center;font-size:11px;letter-spacing:2px;color:#6b4d1f;font-weight:bold}
+.card .ctext{font-size:12.8px;line-height:1.32;text-align:center;margin-top:3px}
+.card.rare{border-color:#c9a13f;background:linear-gradient(165deg,#fff6da,#f3dd9e 55%,#d9b95e)}
+.card.uncommon{border-color:#4d7fa8}.card.power{background:linear-gradient(165deg,#e9dcff,#c3a8e8 55%,#9b7cc9)}
+.card.curse{background:linear-gradient(165deg,#4a4450,#2c2833);color:#d8cfe8;border-color:#16121e}
+.card.upgraded .cname{color:#1c6e2e}
+.energyorb{width:86px;height:86px;border-radius:50%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5a623 55%,#9c4a08);border:3.5px solid #ffe9b0;box-shadow:0 0 28px #f5a62399;color:#3a1c02}
+.energyorb b{font-size:30px;line-height:1}.energyorb span{font-size:10.5px;letter-spacing:1.5px;font-weight:bold}
+.ashwrap{flex:none;text-align:center;width:98px}.ashbar{height:16px;background:#1c1410;border:2px solid #a85a2c;border-radius:8px;overflow:hidden}
+.ashbar i{display:block;height:100%;background:linear-gradient(90deg,#8a8a8a,#ff8a4c,#ffd23c);transition:width .3s}
+.ashwrap .lab{font-size:12px;letter-spacing:1.5px;color:#ffb59d}
+.piles{display:flex;flex-direction:column;gap:5px;flex:none}
+.pile{background:rgba(10,16,26,.9);border:1.5px solid #8a6a35;border-radius:9px;padding:4px 10px;font-size:13px;color:#f3e9d2;text-align:left}
+.potions{display:flex;gap:6px}.potion{width:44px;height:44px;border-radius:12px;font-size:23px;background:rgba(10,16,26,.9);border:2px solid #7a5aa8;color:#fff}
+.potion:disabled{opacity:.35}
+#log{position:absolute;left:12px;top:2px;width:252px;max-height:148px;overflow:hidden;font-size:13px;color:#e8dcbb;text-shadow:0 1px 4px #000;z-index:3;pointer-events:none}
+#log div{opacity:.92;margin-top:2px}
+.banner{position:absolute;top:32%;left:0;right:0;text-align:center;font-size:50px;letter-spacing:6px;color:#ffe9b0;text-shadow:0 0 30px #ff7a2c,0 4px 0 #000;z-index:20;pointer-events:none;animation:bannerin .5s}
+@keyframes bannerin{from{transform:scale(1.6);opacity:0}}
+#mapwrap{flex:1;position:relative;z-index:2;overflow:auto}
+.node{position:absolute;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#33415e,#141d30);border:2.5px solid #7787a8;color:#dfe9ff;box-shadow:0 5px 16px #000}
+.node.done{opacity:.38}.node.avail{border-color:#ffd23c;cursor:pointer;animation:pulse 1.2s infinite}
+.node.boss{width:80px;height:80px;font-size:38px;border-color:#e0563c;background:radial-gradient(circle at 35% 30%,#6e2430,#2a0d14)}
+.node.elite{border-color:#ff8a4c}.node.shop{border-color:#7dd87d}.node.rest{border-color:#5cc9c9}.node.event{border-color:#c99bff}
+@keyframes pulse{50%{box-shadow:0 0 26px #ffd23c}}
+.modal{position:fixed;inset:0;background:rgba(3,5,9,.8);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal .panel{max-height:92vh;overflow:auto}
+.choices{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.choices .card{margin:0}.choices .card:hover{transform:translateY(-10px) scale(1.05)}
+.shopgrid{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.price{text-align:center;color:#ffd23c;font-size:16px;margin-top:4px}
+.gridcards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.gridcards .card{margin:0;transform:scale(.86)}
+.kbd{background:#222c40;border:1px solid #7787a8;border-bottom-width:3px;border-radius:5px;padding:0 7px;font-size:13px}
+.small{font-size:13.5px;color:#cdbf9f;line-height:1.5}
+input.seed{background:#0c1220;color:#ffe9b0;border:1.5px solid #8a6a35;border-radius:8px;padding:8px 12px;font-size:16px;width:190px;text-align:center;font-family:inherit}
+select{background:#0c1220;color:#ffe9b0;border:1.5px solid #8a6a35;border-radius:8px;padding:8px;font-family:inherit;font-size:15px}
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+h2{color:#ffd98a;letter-spacing:2px;margin:4px 0 10px;text-align:center}.eventart{font-size:72px;text-align:center}
+</style></head><body>
+<div id="app"><canvas id="bg"></canvas><div id="ui"></div></div>
+<script type="module" src="./src/main.js"></script>
+</body></html>
