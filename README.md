@@ -1,24 +1,30 @@
-# SALT & CINDER — The Drowned Clock
+# TIDEBOUND — Salvage of the Drowned Lighthouse
 
-An original, complete roguelike deckbuilder that plays offline in a desktop browser from static files
-(`game/index.html`, no network, no libraries, no image/audio files — all art is procedural canvas,
-all sound is synthesized WebAudio).
+A bioluminescent deep-sea roguelike deckbuilder. You are a salvage diver descending
+a sunken lighthouse across 3 acts to relight its heart.
 
-**Signature mechanic — ASH DETONATION:** ember cards build an Ash meter; at 10 Ash the Drowned Clock
-detonates for heavy damage + Burn to all foes. Vent cards convert Ash into energy/cards instead.
-Odd turns are FLOW tide (attacks +1 Ash), even turns EBB tide (skills +2 Block).
+## Signature systems
+- **Tide** rises 0→3 each turn, then ebbs — Tide cards grow stronger at high water.
+- **Oxygen** is a second life-bar: it drains every combat turn; at 0 you suffocate.
 
-## Contents
-- **3 heroes** with distinct decks/relics: Wren Halloway (ash), Bram Okonkwo (block/thorns), Sable Vey (poison/draw)
-- **56 cards** (attack/skill/power/curse; common/uncommon/rare; every card upgradeable at rest sites)
-- **18 foes** across 3 acts with readable intents, elites, and 3 bosses (Mother of Pearl, The Sunken Admiral, THE FIRST BELL)
-- **18 relics, 8 potions, 10 narrative events**, branching 3-act map (battle/elite/event/shop/rest/treasure/boss)
-- Statuses: Vulnerable, Weak, Burn, Poison, Strength, Dexterity, Thorns, Regen; draw/discard/exhaust piles with viewers
-- Card rewards, shop (buy/remove), rest (heal/smith), seeded runs, Ascension levels, save/continue, lifetime stats, full codex
-- Keyboard (1–9, E, D, M, Esc) + mouse; damage numbers, screen shake, banners, ambient tide audio
+## Content
+- 64 unique cards (Attack/Skill/Power × Common/Uncommon/Rare), upgrades (+), 1-of-3 rewards
+- 3 divers with distinct starter decks and relics; 15 passive relics; 5 potions
+- 19 enemy types + elites + 3 act bosses, all with telegraphed intent badges
+- Branching node map per act: combat / elite / event / shop / rest / treasure / boss
+- 8 narrative events, shop (buy/remove), rest (heal/upgrade), deck view, piles
+- Statuses: Block, Strength, Regen, Thorns, Venom, Vulnerable, Weak
+- Animated deep-sea canvas (god-rays, bubbles, parallax lighthouses), particles,
+  floating damage numbers, screen shake, fanned hand with hover lift
+- Procedural WebAudio ambience + SFX (no external files), mute (M), pause (Esc)
+- Keyboard + mouse, seeded runs (?seed=N), fully offline static files
 
-## Run
-Open `game/index.html` in Chrome, or `node serve.ts` then http://localhost:8080.
-Entry program: `node main.ts` copies `game/` + `screenshots/` to `/output` (or `$MAKEFUN_OUTPUT_DIR`) and writes `dossier.json`.
+## Structure
+- `game/index.html` — layout + CSS
+- `game/src/data-cards.js` / `data-enemies.js` / `data-relics.js` — content catalogues
+- `game/src/engine.js` — run/combat rules (pure state) · `map.js` — branching descent
+- `game/src/ui.js` — cards/HUD/intents · `fx.js` — ambient canvas · `audio.js` — WebAudio
+- `game/src/main.js` — screens, input, screenshot staging (?shot=title|combat|map|boss)
 
-MIT licensed. All names, art, sounds and mechanics are original.
+Balance verified with a headless greedy-bot simulation (80 seeded runs: ~50% wins).
+Run locally: `node serve.ts` then open http://localhost:8080

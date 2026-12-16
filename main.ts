@@ -1,15 +1,11 @@
-// SALT & CINDER — The Drowned Clock (entry program, Node 22, standard library only).
-// The game itself lives in game/ as plain static files a desktop browser loads offline:
-// game/index.html plus ES modules (data/art/audio/main), no library, no network request, no
-// image or audio files — every portrait is procedural canvas and every sound is synthesized.
-// It is a complete original roguelike deckbuilder: 3 heroes, 56 cards, 18 foes with readable
-// intents, 3 bosses, 18 relics, 8 potions, 10 events and a branching 3-act map of rooms.
-// Signature mechanic: ember cards build an ASH meter; at 10 Ash the Drowned Clock DETONATES,
-// and vent cards trade that Ash for energy and draws instead. Ebb/Flow tide turns, seeded
-// runs, Ascension levels, save/continue, a full codex and keyboard+mouse play are included.
-// This program hands the entry in: it copies game/ and the 4 screenshots/ renders beside it
-// to /output and writes /output/dossier.json, the summary the judge reads, using the vendored
-// make.fun library (vendor/makefun-game.ts, unchanged from the kit).
+// TIDEBOUND — Salvage of the Drowned Lighthouse (Node 22, standard library only).
+// A bioluminescent deep-sea roguelike deckbuilder: descend a sunken lighthouse as one of
+// three salvage divers, drafting from 64 cards while the Tide rises each turn to empower
+// Tide cards and your Oxygen drains as a second life-bar. Branching maps across 3 acts,
+// 19 enemy types plus elites and 3 bosses with telegraphed intents, 15 relics, potions,
+// events, shops and rest sites — all offline static files under game/, no network request.
+// This program hands the entry in: it copies game/ and screenshots/ to /output and writes
+// /output/dossier.json, the summary the judge reads, with the vendored make.fun library.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -22,8 +18,30 @@ import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
 import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTES, INDEX_HTML_MAX_BYTES, type DossierCaps } from './vendor/makefun-game.ts';
 
+const ENTRY = {
+  title: 'TIDEBOUND — Salvage of the Drowned Lighthouse',
+  genre: 'roguelike deckbuilder',
+  cards: 64,
+  enemies: 19,
+  bosses: 3,
+  relics: 15,
+  acts: 3,
+} as const;
+
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Fail loudly before copying if the deliverable is incomplete: the game page and at
+// least three screenshots (cover first by name) must sit beside this file.
+const shotsDir = join(here, 'screenshots');
+const shotCount = existsSync(shotsDir)
+  ? readdirSync(shotsDir).filter((f) => /\.(png|jpe?g)$/i.test(f)).length
+  : 0;
+if (!existsSync(join(here, 'game', 'index.html')) || shotCount < 3) {
+  console.error(`${ENTRY.title}: incomplete entry (game/index.html present: ${existsSync(join(here, 'game', 'index.html'))}, screenshots: ${shotCount})`);
+  process.exit(1);
+}
+console.log(`${ENTRY.title}: ${ENTRY.cards} cards, ${ENTRY.enemies} enemies, ${ENTRY.bosses} bosses, ${ENTRY.relics} relics, ${ENTRY.acts} acts, ${shotCount} screenshots`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
